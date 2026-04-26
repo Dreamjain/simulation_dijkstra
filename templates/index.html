@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Shortest Route Finder (Flask Backend)</h2>
+
+Source: <input id="src" type="number" value="0">
+Destination: <input id="dest" type="number" value="1">
+
+<button onclick="findPath()">Find</button>
+
+<p id="result"></p>
+<p id="complexity"></p>
+
+<script>
+async function findPath() {
+    let src = document.getElementById("src").value;
+    let dest = document.getElementById("dest").value;
+
+    let res = await fetch("/find", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({src, dest})
+    });
+
+    let data = await res.json();
+
+    document.getElementById("result").innerHTML =
+        "Distance: " + data.distance +
+        "<br>Path: " + data.path +
+        "<br><br>Basic: " + data.basic_time.toFixed(4) + " ms" +
+        "<br>Optimized: " + data.optimized_time.toFixed(4) + " ms" +
+        "<br>" + (data.optimized_time < data.basic_time ? "Optimized is Faster ✅" : "");
+
+    document.getElementById("complexity").innerHTML =
+        "<br>Time Complexity:<br>" +
+        "Basic: O(V²)<br>" +
+        "Optimized: O((V + E) log V)";
+}
+</script>
+
+</body>
+</html>
